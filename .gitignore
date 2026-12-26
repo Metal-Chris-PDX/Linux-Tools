@@ -1,1 +1,3 @@
-/netwatch-rs/target/
+/Netwatch/netwatch-rs/target/
+__pycache__/
+*.pyc
