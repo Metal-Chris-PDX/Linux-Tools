@@ -253,8 +253,11 @@ impl MuninApp {
                     self.remote_selected_files.clear();
                 }
                 AppEvent::TaskUpdated(id, status) => {
+                    let is_done = matches!(status, TransferStatus::Completed | TransferStatus::Failed(_));
                     if let Some(task) = self.transfer_queue.iter_mut().find(|t| t.id == id) { task.status = status; }
-                    if let Some(serial) = self.selected_device.clone() { self.start_next_transfer(serial); }
+                    if is_done {
+                        if let Some(serial) = self.selected_device.clone() { self.start_next_transfer(serial); }
+                    }
                 }
                 AppEvent::Log(msg) => self.log(msg),
             }
