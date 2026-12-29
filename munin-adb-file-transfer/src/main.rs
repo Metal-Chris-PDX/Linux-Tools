@@ -195,7 +195,7 @@ impl MuninApp {
         let src = self.transfer_queue[idx].source_path.clone();
         let dst = self.transfer_queue[idx].target_path.clone();
         let fname = src.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
-        self.transfer_queue[idx].status = TransferStatus::Transferring { current_file: fname.clone(), progress: 0.5, speed_mbps: 0.0, eta_secs: 0 };
+        self.transfer_queue[idx].status = TransferStatus::Transferring { current_file: fname.clone(), progress: 0.0, speed_mbps: 0.0, eta_secs: 0 };
 
         let (adb, tx, ctx) = (self.adb.clone(), self.event_tx.clone(), self.ctx.clone());
         tokio::spawn(async move {
@@ -392,7 +392,7 @@ impl eframe::App for MuninApp {
                             };
                             ui.horizontal(|ui| {
                                 ui.colored_label(col, format!("[{}]", st));
-                                ui.label(format!("{} -> {}", n, t.target_path));
+                                ui.add(egui::Label::new(format!("{} -> {}", n, t.target_path)).truncate());
                             });
                         }
                     });
