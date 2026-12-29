@@ -343,6 +343,33 @@ impl eframe::App for MuninApp {
                 ui.checkbox(&mut self.skip_existing, "Skip existing");
                 if ui.button("Clear Done").clicked() { self.transfer_queue.retain(|t| !matches!(t.status, TransferStatus::Completed)); }
                 ui.checkbox(&mut self.is_console_open, "Console");
+                ui.separator();
+
+                let active = self.transfer_queue.iter().find_map(|t| {
+                    if let TransferStatus::Transferring { current_file, progress, speed_mbps, eta_secs } = &t.status {
+                        Some((current_file.clone(), *progress, *speed_mbps, *eta_secs))
+                    } else {
+                        None
+                    }
+                });
+
+                let (prog, label) = if let Some((fname, pct, mbps, eta)) = active {
+                    let txt = if mbps > 0.0 {
+                        format!("{} — {:.0}% ({:.1} MB/s, ~{}s)", fname, pct * 100.0, mbps, eta)
+                    } else {
+                        format!("{} — {:.0}%", fname, pct * 100.0)
+                    };
+                    (pct, txt)
+                } else {
+                    (0.0, "Idle".to_string())
+                };
+
+                ui.add(
+                    egui::ProgressBar::new(prog)
+                        .text(label)
+                        .desired_width(ui.available_width())
+                        .animate(prog > 0.0),
+                );
             });
             ui.add_space(4.0);
             ui.columns(2, |cols| {
